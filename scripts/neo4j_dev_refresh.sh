@@ -3,9 +3,9 @@
 # neo4j_dev_refresh.sh — reload the DEV Neo4j from last night's prod dump.
 #
 # Runs on the backup/dev VM, where prod's neo4j_backup.sh ships its nightly
-# dumps (~03:30). Loads the newest neo4j-*.dump and its matching system-*.dump
-# over the dev "neo4j" and "system" databases, so anything tests wrote to dev
-# is wiped and dev's users/passwords become prod's.
+# dumps (~03:30). Loads the newest neo4j-*.dump over the dev "neo4j" database,
+# so anything tests wrote to dev is wiped. The system-*.dump is NOT loaded: it
+# holds prod's users and passwords, and dev keeps its own (separate password).
 #
 # Run as root from cron, after the dump has arrived:
 #   0 4 * * *  /usr/local/sbin/neo4j_dev_refresh.sh
@@ -41,33 +41,26 @@ if [ -z "$(find "$latest" -mmin -$((MAX_AGE_HOURS * 60)))" ]; then
     exit 1
 fi
 [ "$(stat -c%s "$latest")" -gt "$MIN_DUMP_BYTES" ] || { echo "ERROR: $latest is too small"; exit 1; }
-
-# The system dump from the same backup run carries the same timestamp.
 stamp="${latest##*/neo4j-}"                  # e.g. 20261102-033001.dump
-system_dump="$DUMP_DIR/system-$stamp"
-[ -s "$system_dump" ] || { echo "ERROR: no matching $system_dump"; exit 1; }
 
 # load reads <db>.dump from --from-path and runs as the neo4j user, which
-# can't read DUMP_DIR, so stage copies it owns.
+# can't read DUMP_DIR, so stage a copy it owns.
 mkdir -p "$STAGING_DIR"
 cp "$latest" "$STAGING_DIR/neo4j.dump"
-cp "$system_dump" "$STAGING_DIR/system.dump"
 chown -R "$NEO4J_USER" "$STAGING_DIR"
 
 trap 'systemctl start "$NEO4J_SERVICE" || echo "WARN: failed to restart $NEO4J_SERVICE"' EXIT
 systemctl stop "$NEO4J_SERVICE"
-for db in neo4j system; do
-    sudo -u "$NEO4J_USER" "$NEO4J_ADMIN" database load "$db" \
-         --from-path="$STAGING_DIR" --overwrite-destination=true
-done
+sudo -u "$NEO4J_USER" "$NEO4J_ADMIN" database load neo4j \
+     --from-path="$STAGING_DIR" --overwrite-destination=true
 systemctl start "$NEO4J_SERVICE"
 trap - EXIT
-rm -f "$STAGING_DIR/neo4j.dump" "$STAGING_DIR/system.dump"
+rm -f "$STAGING_DIR/neo4j.dump"
 
 # Wait up to 2 minutes for Neo4j to accept Bolt connections.
 for _ in $(seq 24); do
     if (exec 3<>"/dev/tcp/127.0.0.1/$BOLT_PORT") 2>/dev/null; then
-        echo "=== $(date -Is) dev refresh OK: loaded neo4j + system from $stamp ==="
+        echo "=== $(date -Is) dev refresh OK: loaded neo4j from $stamp ==="
         exit 0
     fi
     sleep 5

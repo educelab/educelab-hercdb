@@ -193,14 +193,19 @@ set-initial-password …`) — the `neo4j` data restore alone recovers the graph
 The backup VM also runs the dev Neo4j. `scripts/neo4j_dev_refresh.sh` reloads it each
 morning from the newest dumps, so dev starts every day as a copy of production:
 
-1. Picks the newest `neo4j-*.dump` and the `system-*.dump` with the same timestamp.
+1. Picks the newest `neo4j-*.dump`.
 2. Stops without touching Neo4j if that dump is older than 24 hours (`MAX_AGE_HOURS`),
-   i.e. the night's backup didn't arrive, or if the matching system dump is missing.
-3. Stops Neo4j, loads `neo4j` and `system`, starts Neo4j, and waits for the Bolt port.
-   As in the backup script, an `EXIT` trap restarts Neo4j if a load fails.
+   i.e. the night's backup didn't arrive.
+3. Stops Neo4j, loads `neo4j`, starts Neo4j, and waits for the Bolt port.
+   As in the backup script, an `EXIT` trap restarts Neo4j if the load fails.
 
-Anything written to dev is gone the next morning, and dev's users and passwords become
-production's. Install and schedule it as root on the backup VM:
+Anything written to dev is gone the next morning. The `system-*.dump` is **not**
+loaded: it holds production's users and passwords, and dev keeps its own, with a
+password different from production's. Because of that, the daily refresh no longer
+exercises the `system` dump, so restore it on a scratch instance now and then
+(testing checklist, step 4).
+
+Install and schedule it as root on the backup VM:
 
 ```bash
 sudo cp scripts/neo4j_dev_refresh.sh /usr/local/sbin/neo4j_dev_refresh.sh
