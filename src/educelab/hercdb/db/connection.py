@@ -211,15 +211,25 @@ _PROCESSED_WORKLISTS = {
 _WORKLIST_PROC_TYPES = sorted([*_CANDIDATE_LABELS, *_PROCESSED_WORKLISTS])
 
 
-def _path_order_key(path: str | None) -> list:
-    """natsort's default key: digit runs compare as numbers, the rest as-is.
+# The `_YYYYMMDD_HHMMSS` that ends every processed dataset's directory name.
+_DATASET_TIMESTAMP = re.compile(r'_(\d{8}_\d{6})$')
 
-    Output paths are timestamped (`<name>_<suffix>_<ts>`), so the last path in
-    this order is the newest run. Same order as the `natsorted(..., key=path)`
-    the acquisition-workflow picker uses; `re.split` with a group always yields
-    text at even indices and digits at odd ones, so lists compare like with like.
+
+def _path_order_key(path: str | None) -> tuple[str, list]:
+    """Orders output paths oldest to newest: by timestamp, then by path.
+
+    The timestamp comes first because a relabelled tray has datasets under both
+    its old and new names. Paths without one sort oldest. Same order as
+    acquisition-workflow's `common.newest_first()`, reversed.
+
+    The path compares in natsort's default order, digit runs as numbers:
+    `re.split` with a group always yields text at even indices and digits at odd
+    ones, so lists compare like with like.
     """
-    return [int(c) if i % 2 else c for i, c in enumerate(re.split(r'(\d+)', path or ''))]
+    path = path or ''
+    m = _DATASET_TIMESTAMP.search(path)
+    natural = [int(c) if i % 2 else c for i, c in enumerate(re.split(r'(\d+)', path))]
+    return (m.group(1) if m else '', natural)
 
 
 def _newer(a, b) -> bool:
