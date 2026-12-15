@@ -120,6 +120,20 @@ class TestNewestInput(unittest.TestCase):
         row, = db.find_unprocessed_datasets('REG')
         self.assertEqual(row['paths']['pgs'], '/d/pgs_10')
 
+    def test_timestamp_outranks_the_name(self):
+        # A relabelled tray has datasets under both names, and the old one may
+        # sort higher.
+        old = 'Processed/PHerc0176/PGS/PHerc0176Cr10_recon_20260927_181118'
+        new = 'Processed/PHerc0176/PGS/PHerc0176Cr03_recon_20261214_090000'
+        for paths in ([old, new], [new, old]):
+            with self.subTest(paths=paths):
+                db = CannedConnection(
+                    identities=[identity('u1', '176', 'Cr 3')],
+                    datasets=[*(dataset('u1', 'PGSProcessed', p) for p in paths),
+                              dataset('u1', 'SpectralProcessed', SPEC)])
+                row, = db.find_unprocessed_datasets('REG')
+                self.assertEqual(row['paths']['pgs'], new)
+
     def test_path_order_key_is_natural(self):
         paths = ['/a/x_10', '/a/x_9', '/a/X_1', '/a/x_100']
         self.assertEqual(sorted(paths, key=_path_order_key), ['/a/X_1', '/a/x_9', '/a/x_10', '/a/x_100'])
