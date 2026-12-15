@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Daily dev refresh from the nightly dump** (#87, #89). `scripts/neo4j_dev_refresh.sh` reloads the dev Neo4j on the backup VM from the newest `neo4j-*.dump` every day at 04:00 (root cron), so anything written to dev is gone the next morning. It refuses a dump older than 24 hours and restarts Neo4j if the load fails. It doesn't load the `system` dump, so dev keeps its own users and a password different from production's. Setup and the restore test for the `system` dump are in `docs/BACKUP.md`.
+- `docs/glossary.md` covers name forms (`displayName`, `location` / `dataset_name`, `label`), tray labels, loose material, the UI's names for dataset types, and the release terms (#84). No code change.
+
 ---
 
 ## [0.3.14] - 2026-11-06
