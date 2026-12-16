@@ -7,12 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+---
+
+## [0.3.15] - 2026-12-16
+
 ### Added
 - **Daily dev refresh from the nightly dump** (#87, #89). `scripts/neo4j_dev_refresh.sh` reloads the dev Neo4j on the backup VM from the newest `neo4j-*.dump` every day at 04:00 (root cron), so anything written to dev is gone the next morning. It refuses a dump older than 24 hours and restarts Neo4j if the load fails. It doesn't load the `system` dump, so dev keeps its own users and a password different from production's. Setup and the restore test for the `system` dump are in `docs/BACKUP.md`.
 - `docs/glossary.md` covers name forms (`displayName`, `location` / `dataset_name`, `label`), tray labels, loose material, the UI's names for dataset types, and the release terms (#84). No code change.
 
 ### Fixed
-- **The REG / WEB work-list picks a relabelled tray's newest dataset.** Newest was judged by the whole path, so a dataset under a tray's old name (`PHerc0176Cr10_…_20260927_…`) could outrank a later one under its new name (`PHerc0176Cr03_…_20261214_…`). The timestamp ending the path is now compared first, as acquisition-workflow's picker does.
+- **The REG / WEB work-list picks a relabelled tray's newest dataset** (#90). Newest was judged by the whole path, so a dataset under a tray's old name (`PHerc0176Cr10_…_20260927_…`) could outrank a later one under its new name (`PHerc0176Cr03_…_20261214_…`). The timestamp ending the path is now compared first, as acquisition-workflow's picker does.
 
 ---
 
