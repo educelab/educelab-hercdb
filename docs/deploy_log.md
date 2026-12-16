@@ -7,6 +7,32 @@ a snapshot of .41, so a run on .43 is a rehearsal and does not last.
 
 ---
 
+## 2026-12-16 — 0.3.15 on .43 and .41
+
+`hercdb_deploy 0.3.15` on both, the same day the tag published to PyPI. Both serve
+`0.3.15`. The REG/WEB work-list now picks each input's newest dataset by the timestamp ending its path, so a
+relabelled tray's old name can't outrank its new one (#90). No data or config change.
+Before .41, 0.3.14 and 0.3.15 were run read-only against the dev database and gave
+identical work-lists (213 PGS, 0 SPEC, 227 REG, 0 WEB), and the .43 server returned the
+same counts.
+
+## 2026-12-07 — New Neo4j password on .41
+
+The `neo4j` user's password on .41 was changed, so it no longer matches the old one
+(.43 got its own on 2026-11-30). The new password is in `~/.educedb.prod`. A read-only
+login with it worked, and `MATCH (p:PHerc) RETURN count(p)` gave 1876 on .41, the same
+as on .43. The hercdb server on .41 was given the new password and restarted, and `GET
+/pherc` then answered 200 with 1870 rows. REST clients use `~/.tokens` and need no change. The nightly backup is an
+offline `neo4j-admin` dump that does not log in, and from tonight its `system` dump
+carries the new password.
+
+## 2026-11-30 — Own Neo4j password on .43
+
+The dev refresh (`scripts/neo4j_dev_refresh.sh`, #89) now loads only the `neo4j` dump, not
+`system`, so .43 keeps its own users. With that script installed, the `neo4j` password on
+.43 was changed, and the hercdb server on .43 uses the new one. The new password works
+on .43, and prod's is refused there.
+
 ## 2026-11-06 — Daily dev refresh on .43
 
 .43 is now reloaded from the newest .41 dumps by root cron at 04:00, running
