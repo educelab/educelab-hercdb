@@ -55,6 +55,8 @@ team** (scan naming and capture).
 | [Q-18](#q-18) | What does a pipeline on a multi-papyrus tray belong to? | Technical lead | open | #15, pipeline UI list |
 | [Q-19](#q-19) | Are `folded sheet`, `frammento di papiro ercolanese`, `s.n. frammenti 1-2` loose material, not papyri? | Papyrologists | open | #23 `kind`; `GET /pherc` leaves them out (#79) |
 | [Q-20](#q-20) | Tray `a0eaa0ad`: is it `s.n. IV Cass CXIV` (uuid sheet) or `XCIV` (metadata)? | Papyrologists | open | the papyrus's name and aliases |
+| [Q-21](#q-21) | `TH` items: one UUID per side, or one UUID with a side? | Technical lead / Imaging team | open | #94, 10 held PGS scans |
+| [Q-22](#q-22) | Which cornice of `s.n. A Cass II` does spectral scan `5cd87dd1` show, 1 or 4? | Imaging team | open | #95, 1 held PGS scan |
 
 ---
 
@@ -307,3 +309,30 @@ neighbour `PHerc. s.n. I-III Cass CXIV` is CXIV in both sheets.
 - **Affects:** the papyrus's displayName and aliases; whichever sheet is
   wrong.
 - **Source:** `data_review_notes.md` §1 B1 (`a0eaa0ad`); #61.
+
+## Q-21
+
+**Five `TH` items (`TH 73 p.1`, `TH A 74`, `TH A 50 S`, `TH A 86`,
+`TH 73 pp.3-4`) were scanned as side A and side B, two PGS scans under one
+UUID. Should each side have its own UUID, or should one UUID carry a side?**
+The work-list takes an artifact's newest scan, so side A would never be
+processed. The scans also have 180 files each, not 1008.
+
+- **Answerer:** Technical lead / Imaging team. Status: open (raised
+  2026-12-23).
+- **Assumption:** none in use. The 10 scans are held out of the database.
+- **Affects:** the 10 held scans; the PGS work-list and output names.
+- **Source:** #94; `data_review_notes.md` §12.
+
+## Q-22
+
+**Spectral scan `5cd87dd1` has `Cr01` in its path but is linked to
+`PHerc. s.n. A Cass II` Cornice 4 (`098da6dc`). Which cornice does it show?**
+Cornice 1 (`d2ad9df5`) has no spectral scan.
+
+- **Answerer:** Imaging team. Status: open (raised 2026-12-23).
+- **Assumption:** the link is left as it is. The new PGS scan of Cornice 4
+  (`28e34a3a`) is held, so the two aren't registered together.
+- **Affects:** the held scan; the spectral output already processed as
+  Cornice 4.
+- **Source:** #95; `data_review_notes.md` §12.

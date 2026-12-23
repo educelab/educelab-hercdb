@@ -369,6 +369,16 @@ Corrections that a reload keeps on its own aren't listed here, because they live
 
 Raw and processed paths for these trays still say `PHerc0176Cr03` / `Cr10` the old way round. Renaming them is the path-rename job in acquisition-workflow (GitLab work item 5).
 
+## Section 12 — PGS scans added in December 2026
+
+`input_data/new_datasets_20261222.csv` holds 165 new PGS scans, kept separate from the ground-truth PGS CSV. Production got 154 of them on 2026-12-23 (`new_datasets_20261222_load.csv`); 11 are held (`new_datasets_20261222_held.csv`).
+
+- **A full reload drops these scans.** `scan_loader --replace` (the default until #96) deletes every scan and reloads only the CSVs it is given. After one, load `new_datasets_20261222_load.csv` again with `--no-replace`. `el-hercdb-scan-report --scans-from-csv` doesn't see these scans either; the default mode does.
+- **Held: 10 scans of five `TH` items** (#94, Q-21). Side A and side B are separate scans under one UUID.
+- **Held: 1 scan of `PHerc. s.n. A Cass II` Cornice 4** (`28e34a3a`; #95, Q-22). The spectral scan already on that tray has `Cr01` in its path.
+- **UUID sheet typo:** `uuid_file_20260427.csv` lists `e557809b` (`mellon-herc.03640`) as PHerc 1234 `2 (Oslo)`, the same as the row before it. The graph and the new scan's path both say Cornice 3, so the scan was loaded there.
+- **Rescans:** eight trays of PHerc 182 and 183 had 2022 scans with zero-byte files. Both scans are kept, and the work-list uses the new one.
+
 ## Maintenance
 
 Every open question here also has an entry in [open_questions.md](open_questions.md), which records the assumption we work under until it's answered. Add new questions there too.
