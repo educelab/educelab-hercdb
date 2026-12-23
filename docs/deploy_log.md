@@ -7,6 +7,20 @@ a snapshot of .41, so a run on .43 is a rehearsal and does not last.
 
 ---
 
+## 2026-12-23 — 154 new PGS scans loaded on .41
+
+Source: `new_datasets_20261222.csv`, 165 PGS scans taken 2025-12-05 and 2026-09-04 to
+2026-09-30. 154 were loaded and 11 held (#94, #95; see `data_review_notes.md` §12).
+
+- Run from a workstation with `scan_loader --no-replace`, reading only the 154-row file:
+  no spectral, negatives, exclusion or extra-link input. Automatic processing on the
+  cluster was paused first.
+- Rehearsed on .43: every loaded field matched the CSV and existing scans were unchanged.
+- Checked on .41: PGSRaw 3,738 before, 3,892 after; all 154 new scans linked to an
+  EduceLabID.
+- On .43, the load added 141 trays to the PGS work-list and 13 shared trays to the
+  ambiguous list.
+
 ## 2026-11-06 — Daily dev refresh on .43
 
 .43 is now reloaded from the newest .41 dumps by root cron at 04:00, running
